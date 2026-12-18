@@ -112,6 +112,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
+<script>
 (function(){
   const origFetch = window.fetch.bind(window);
   async function mergedPck(url, init){
@@ -127,8 +128,7 @@ body {
   window.fetch = async function(input, init){
     const url = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
     if(isPck(url)){
-      try{
-        const buf = await mergedPck(url, init);
+      try{ const buf = await mergedPck(url, init);
         return new Response(buf, {status:200, headers:{'Content-Type':'application/octet-stream','Content-Length': String(buf.byteLength)}});
       }catch(e){ console.error('PCK merge fetch error', e); return new Response('pck merge error',{status:500}); }
     }
@@ -137,21 +137,14 @@ body {
   const XHR = window.XMLHttpRequest;
   const origOpen = XHR.prototype.open;
   const origSend = XHR.prototype.send;
-  XHR.prototype.open = function(method, url){
-    this.__pckUrl = isPck(url) ? url : null;
-    return origOpen.apply(this, arguments);
-  };
+  XHR.prototype.open = function(method, url){ this.__pckUrl = isPck(url) ? url : null; return origOpen.apply(this, arguments); };
   XHR.prototype.send = function(body){
     if(this.__pckUrl){
       const self=this;
       mergedPck(this.__pckUrl).then(buf=>{
         Object.defineProperty(self,'status',{get:function(){return 200;}, configurable:true});
         Object.defineProperty(self,'readyState',{get:function(){return 4;}, configurable:true});
-        if(self.responseType==='arraybuffer'){
-          Object.defineProperty(self,'response',{get:function(){return buf;}, configurable:true});
-        } else {
-          Object.defineProperty(self,'response',{get:function(){return buf;}, configurable:true});
-        }
+        Object.defineProperty(self,'response',{get:function(){return buf;}, configurable:true});
         Object.defineProperty(self,'responseURL',{get:function(){return self.__pckUrl;}, configurable:true});
         self.dispatchEvent(new Event('readystatechange'));
         if(typeof self.onload==='function') try{self.onload();}catch(e){console.error(e);}
@@ -170,8 +163,8 @@ body {
     return origSend.apply(this, arguments);
   };
 })();
-
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":181896408,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":""};
+</script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":182019584,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":""};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

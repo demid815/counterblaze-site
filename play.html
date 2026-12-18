@@ -76,7 +76,14 @@
     .switch.on{background:#9a6a1f;border-color:#ffb45a88}.switch.on i{left:25px;background:#fff0c8}
     .range{width:100%;accent-color:#ff9a35}
     @media (max-width: 760px){.choices{grid-template-columns:1fr}.set-grid{grid-template-columns:1fr}.panel{padding:22px}}
-  </style>
+  
+  /* native game touch controls are used; hide html overlay by default */
+  #joyBase, .ctrl, #editPanel, #editToggle { display:none !important; }
+  .topbar { padding:8px 10px; gap:8px; }
+  .topbar .sub { display:none; }
+  .top-actions { gap:6px; }
+  .top-actions .btn { padding:8px 10px; font-size:11px; }
+</style>
 </head>
 <body>
   <div class="bg"></div>
