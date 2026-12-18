@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>COUNTER BLAZE — Официальный сайт</title>
+  <meta name="description" content="COUNTER BLAZE — динамичный шутер. Скачай для Windows или играй прямо в браузере на ПК и телефоне." />
+  <meta name="theme-color" content="#0a0d0a" />
+  <link rel="icon" href="assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;600;700;800;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0a0d0a;--bg2:#101611;--panel:#141b14cc;--line:#98a06a33;--text:#eef2e2;--muted:#aeb89a;--olive:#a6b06a;--fire:#ff8a2a;--fire2:#ffd06a;}
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+    a{color:inherit;text-decoration:none} img{max-width:100%;display:block}
+    .bg{position:fixed;inset:0;z-index:-3;background:radial-gradient(1200px 700px at 75% 20%, #ff8a2a22, transparent 60%),radial-gradient(900px 500px at 20% 70%, #a6b06a18, transparent 60%),linear-gradient(180deg, #0a0d0af2, #0a0d0af2),url('assets/loading_background.jpg') center/cover no-repeat;filter:saturate(.8) contrast(1.05) brightness(.52);transform:scale(1.02)}
+    .grain{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+    .wrap{width:min(1240px, calc(100% - 48px));margin:0 auto}
+    .nav{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(14px);background:linear-gradient(180deg,#0a0d0add,#0a0d0a88 70%,transparent);border-bottom:1px solid #ffffff10}
+    .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:76px}
+    .brand{display:flex;align-items:center;gap:14px;font-family:Tektur,Manrope,sans-serif;font-weight:800;letter-spacing:.08em}
+    .brand-mark{width:42px;height:42px;border-radius:10px;background:linear-gradient(180deg,#2a3324,#171d14);border:1px solid #a6b06a44;display:grid;place-items:center;box-shadow:0 0 0 1px #0008,0 10px 30px #0008;overflow:hidden}
+    .brand-mark img{width:100%;height:100%;object-fit:cover}
+    .brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.28em;margin-top:2px;font-weight:600}
+    .nav-links{display:flex;gap:26px;align-items:center;color:#dbe3c8;font-size:14px}
+    .nav-links a{opacity:.82;transition:.2s}.nav-links a:hover{opacity:1;color:var(--fire2)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 24px;border-radius:10px;font-family:Tektur,Manrope,sans-serif;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:14px;border:1px solid transparent;cursor:pointer;transition:.22s transform,.22s box-shadow,.22s background,.22s border-color;white-space:nowrap}
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{color:#1a1208;background:linear-gradient(180deg,#ffd27a,#ff9a35 55%,#f07a1f);box-shadow:0 10px 30px #ff8a2a33,inset 0 1px 0 #fff6}
+    .btn-primary:hover{box-shadow:0 14px 40px #ff8a2a55,inset 0 1px 0 #fff8}
+    .btn-ghost{color:#f0f3e6;background:#1a211933;border-color:#a6b06a55;backdrop-filter:blur(8px)}
+    .btn-ghost:hover{border-color:#a6b06a99;background:#232c2244}
+    .hero{min-height:100vh;display:flex;align-items:end;padding:140px 0 72px;position:relative}
+    .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:end}
+    .eyebrow{display:inline-flex;align-items:center;gap:12px;color:var(--olive);font-family:Tektur,Manrope,sans-serif;font-size:13px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;margin-bottom:22px}
+    .eyebrow::before{content:"";width:34px;height:2px;background:linear-gradient(90deg,var(--fire),transparent)}
+    h1{font-family:Tektur,Manrope,sans-serif;font-size:clamp(48px,8.2vw,112px);line-height:.88;margin:0;letter-spacing:.02em;font-weight:900;text-transform:uppercase}
+    h1 .line2{display:block;color:transparent;background:linear-gradient(180deg,#fff7d8 0%,#ffc86a 30%,#ff8a2a 75%,#d95a18 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 10px 28px #ff7a1a22)}
+    .lead{max-width:640px;font-size:18px;line-height:1.75;color:#d7deca;margin:28px 0 34px}
+    .hero-actions{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+    .meta{display:flex;gap:28px;flex-wrap:wrap;color:#c9d2b6;font-size:13px;font-family:Tektur,Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+    .meta span{display:flex;align-items:center;gap:10px}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--fire);box-shadow:0 0 0 4px #ff8a2a22}
+    .hero-card{background:linear-gradient(180deg,#1a2219cc,#10160fcc);border:1px solid #a6b06a2e;border-radius:20px;padding:28px;backdrop-filter:blur(10px);box-shadow:0 20px 60px #0008,inset 0 1px 0 #fff1}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+    .stat{padding:18px;border-radius:14px;background:#0c110c88;border:1px solid #ffffff10}
+    .stat b{display:block;font-family:Tektur,Manrope,sans-serif;font-size:28px;color:#fff6cf;margin-bottom:6px}
+    .stat span{font-size:13px;color:var(--muted);line-height:1.5}
+    .card-kicker{font-family:Tektur,Manrope,sans-serif;color:var(--olive);font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+    .card-title{font-family:Tektur,Manrope,sans-serif;font-size:28px;margin:10px 0 10px;line-height:1.1}
+    .card-text{color:#cfd7bf;line-height:1.7;font-size:15px;margin:0}
+    section{padding:84px 0;position:relative}
+    .section-head{display:flex;justify-content:space-between;gap:24px;align-items:end;margin-bottom:34px;flex-wrap:wrap}
+    .section-head h2{font-family:Tektur,Manrope,sans-serif;font-size:clamp(30px,4.6vw,58px);margin:10px 0 0;line-height:.95;text-transform:uppercase}
+    .section-head p{max-width:560px;color:#cfd7bf;line-height:1.75;margin:0}
+    .features{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .feature{padding:26px 22px;border-radius:18px;background:linear-gradient(180deg,#171e16cc,#0f140fcc);border:1px solid #a6b06a22;min-height:220px;box-shadow:0 10px 30px #0005}
+    .icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#2a3425,#161c13);border:1px solid #ffb45a33;color:#ffcf7a;margin-bottom:18px}
+    .icon svg{width:24px;height:24px}
+    .feature h3{margin:0 0 10px;font-family:Tektur,Manrope,sans-serif;font-size:22px;line-height:1.1}
+    .feature p{margin:0;color:#c7d0b6;line-height:1.7;font-size:14px}
+    .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .mode{position:relative;padding:30px;border-radius:20px;overflow:hidden;min-height:280px;border:1px solid #ffffff12;background:#121812}
+    .mode::before{content:"";position:absolute;inset:0;background:var(--img) center/cover no-repeat;filter:saturate(.2) brightness(.45);transform:scale(1.03)}
+    .mode::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0d0a22,#0a0d0aee 72%)}
+    .mode > *{position:relative;z-index:1}
+    .mode .tag{display:inline-block;padding:7px 10px;border-radius:8px;background:#0007;border:1px solid #ffb45a44;color:#ffd38a;font-family:Tektur,Manrope,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+    .mode h3{font-family:Tektur,Manrope,sans-serif;font-size:34px;margin:16px 0 10px;text-transform:uppercase}
+    .mode p{color:#d6dcc8;line-height:1.7;max-width:320px}
+    .cta{padding:40px 0 90px}
+    .cta-box{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;padding:38px 36px;border-radius:24px;background:linear-gradient(135deg,#1d261acc,#121813ee);border:1px solid #a6b06a33;box-shadow:0 20px 70px #0007;overflow:hidden;position:relative}
+    .cta-box::before{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #ffb86a66, #ff7a1a00 68%)}
+    .cta-box h2{font-family:Tektur,Manrope,sans-serif;font-size:clamp(28px,4vw,48px);margin:0 0 10px;text-transform:uppercase}
+    .cta-box p{margin:0;color:#ced6be;line-height:1.75;max-width:680px}
+    .cta-actions{display:flex;gap:14px;flex-wrap:wrap}
+    footer{padding:28px 0 46px;color:#9aa58a;border-top:1px solid #ffffff10;font-size:14px}
+    footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+    .foot-brand{font-family:Tektur,Manrope,sans-serif;letter-spacing:.12em;color:#d8e0c8;font-weight:800}
+    .reveal{opacity:0;transform:translateY(18px);transition:.7s ease}.reveal.show{opacity:1;transform:none}
+    @media (max-width: 1020px){.hero-grid{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}.modes{grid-template-columns:1fr}.cta-box{grid-template-columns:1fr}}
+    @media (max-width: 700px){.wrap{width:min(1240px, calc(100% - 32px))}.nav-links a.hide-m{display:none}.features{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr}.hero{padding-top:120px}.lead{font-size:16px}.btn{width:100%}.hero-actions,.cta-actions{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="bg"></div><div class="grain"></div>
+  <header class="nav"><div class="wrap">
+      <a class="brand" href="#top"><div class="brand-mark"><img src="assets/icon.png" alt="CB"></div><div>COUNTER BLAZE<small>TACTICAL SHOOTER</small></div></a>
+      <nav class="nav-links"><a class="hide-m" href="#features">Особенности</a><a class="hide-m" href="#modes">Режимы</a><a class="btn btn-primary" href="play.html" style="padding:11px 18px;font-size:12px">Играть в браузере</a></nav>
+  </div></header>
+  <main id="top" class="hero"><div class="wrap hero-grid">
+      <div class="reveal show">
+        <div class="eyebrow">Официальный сайт игры</div>
+        <h1><span class="line1">COUNTER</span><span class="line2">BLAZE</span></h1>
+        <p class="lead">Динамичный военный шутер с жёсткими перестрелками, режимами на любой вкус и узнаваемым стилем. Скачай игру для Windows или запускай прямо в браузере — на ПК и на телефоне.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="downloadBtn" href="https://github.com/demid815/counterblaze/releases/latest" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v10m0 0 4-4m-4 4-4-4M5 17v2h14v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Скачать для Windows</a>
+          <a class="btn btn-ghost" href="play.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6.5v11l9-5.5L8 6.5Z" fill="currentColor"/></svg>Играть в браузере</a>
+        </div>
+        <div class="meta"><span><i class="dot"></i>Windows / Browser</span><span><i class="dot"></i>ПК и телефон</span><span><i class="dot"></i>Быстрый запуск</span></div>
+      </div>
+      <div class="hero-card reveal show" style="transition-delay:.1s">
+        <div class="card-kicker">Готов к бою</div>
+        <div class="card-title">Одна игра. Два способа играть.</div>
+        <p class="card-text">Полная версия для Windows — максимум производительности. Браузерная версия — чтобы зайти в бой за пару секунд, даже с телефона.</p>
+        <div class="stat-grid">
+          <div class="stat"><b>PC</b><span>Клавиатура и мышь, полный контроль и плавный геймплей.</span></div>
+          <div class="stat"><b>MOBILE</b><span>Удобные сенсорные кнопки и настраиваемое расположение.</span></div>
+          <div class="stat"><b>PvE</b><span>Миссии и выживание против волн противников.</span></div>
+          <div class="stat"><b>PvP</b><span>Быстрые матчи, где решают реакция и точность.</span></div>
+        </div>
+      </div>
+  </div></main>
+  <section id="features"><div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow">Почему это затягивает</div><h2>Сделано, чтобы<br>хотелось ещё бой</h2></div><p>COUNTER BLAZE — это про ощущение оружия, темп и понятный экшен. Заходишь на минуту, а остаёшься надолго.</p></div>
+      <div class="features">
+        <article class="feature reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h10l2 2h4v8H4V7Z" stroke="currentColor" stroke-width="1.7"/><path d="M7 12h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>Браузерный порт</h3><p>Запускай игру прямо на сайте. Ничего не нужно устанавливать — открыл страницу и уже в матче.</p></article>
+        <article class="feature reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none"><path d="M7 7h10v10H7V7Z" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h3M4 14h3M17 10h3M17 14h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>Управление под тебя</h3><p>На телефоне — удобные сенсорные кнопки. Расположение можно настроить под свой хват в настройках.</p></article>
+        <article class="feature reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 7v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><h3>Боевой стиль</h3><p>Оперативники, скины, арсенал и атмосфера военного шутера — всё в одном фирменном стиле COUNTER BLAZE.</p></article>
+        <article class="feature reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div><h3>Быстрый старт</h3><p>Выбрал устройство, нажал «Играть» — и ты уже в деле. На ПК и на мобильном.</p></article>
+      </div>
+  </div></section>
+  <section id="modes"><div class="wrap">
+      <div class="section-head reveal"><div><div class="eyebrow">Режимы</div><h2>Выбери свой бой</h2></div><p>От тактических миссий до напряжённого выживания — играй так, как нравится тебе.</p></div>
+      <div class="modes">
+        <article class="mode reveal" style="--img:url('assets/loading_background.jpg')"><span class="tag">PvE</span><h3>Миссии</h3><p>Зачищай локации, выполняй задачи и пробивайся через сопротивление противника.</p></article>
+        <article class="mode reveal" style="--img:url('assets/loading_background.jpg')"><span class="tag">Survival</span><h3>Выживание</h3><p>Держи оборону, собирай усиления и выживи под давлением всё более жёстких волн.</p></article>
+        <article class="mode reveal" style="--img:url('assets/loading_background.jpg')"><span class="tag">PvP</span><h3>Схватка</h3><p>Короткие и злые дуэли, где важны реакция, позиция и точный выстрел.</p></article>
+      </div>
+  </div></section>
+  <section class="cta"><div class="wrap"><div class="cta-box reveal">
+        <div><div class="eyebrow">В бой за секунды</div><h2>Готов сыграть?</h2><p>Скачай версию для Windows или запусти COUNTER BLAZE прямо в браузере. На телефоне можно включить удобное сенсорное управление и настроить расположение кнопок.</p></div>
+        <div class="cta-actions"><a class="btn btn-primary" href="https://github.com/demid815/counterblaze/releases/latest" download>Скачать для Windows</a><a class="btn btn-ghost" href="play.html">Играть в браузере</a></div>
+  </div></div></section>
+  <footer><div class="wrap"><div class="foot-brand">COUNTER BLAZE</div><div>© 2026 COUNTER BLAZE. Все права защищены.</div></div></footer>
+  <script>
+    const obs = new IntersectionObserver((entries)=>{entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); obs.unobserve(e.target);} });},{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(el=>{ if(!el.classList.contains('show')) obs.observe(el); });
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{ setTimeout(()=>{ const hint=document.createElement('div'); hint.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#171e16ee;border:1px solid #a6b06a55;color:#eef2e2;padding:14px 18px;border-radius:12px;font:600 13px/1.5 Manrope,sans-serif;z-index:99;box-shadow:0 10px 30px #0008;max-width:min(560px,calc(100vw - 32px));text-align:center'; hint.textContent='Если скачивание не началось — помести Counter-Blaze.exe рядом с сайтом или используй кнопку «Играть в браузере».'; document.body.appendChild(hint); setTimeout(()=>hint.remove(),5200); },600); });
+  </script>
+</body>
+</html>

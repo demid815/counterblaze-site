@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Играть — COUNTER BLAZE</title>
+  <meta name="theme-color" content="#0a0d0a" />
+  <link rel="icon" href="assets/icon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@500;700;800&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0a0d0a;--text:#eef2e2;--muted:#aeb89a;--olive:#a6b06a;--fire:#ff8a2a;--fire2:#ffd06a;}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;overflow:hidden}
+    button{font:inherit;color:inherit;background:none;border:none;padding:0;margin:0}
+    .bg{position:fixed;inset:0;z-index:0;background:radial-gradient(900px 500px at 70% 20%, #ff8a2a22, transparent 60%),linear-gradient(180deg,#0a0d0aee,#0a0d0aee),url('assets/loading_background.jpg') center/cover no-repeat;filter:brightness(.55) saturate(.8)}
+    .screen{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px}
+    .panel{width:min(920px,100%);background:linear-gradient(180deg,#171e16f2,#10160fef);border:1px solid #a6b06a33;border-radius:24px;padding:32px;box-shadow:0 20px 80px #000a;backdrop-filter:blur(10px)}
+    .brand{display:flex;align-items:center;gap:14px;font-family:Tektur,Manrope,sans-serif;font-weight:800;letter-spacing:.08em;margin-bottom:22px}
+    .brand-mark{width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid #a6b06a44;background:#1a2118}.brand-mark img{width:100%;height:100%;object-fit:cover}
+    .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.28em;margin-top:3px}
+    .eyebrow{color:var(--olive);font-family:Tektur,Manrope,sans-serif;font-size:12px;letter-spacing:.24em;text-transform:uppercase;margin-bottom:10px}
+    h1{font-family:Tektur,Manrope,sans-serif;font-size:clamp(30px,5vw,58px);line-height:.95;margin:0 0 14px;text-transform:uppercase}
+    h1 span{color:#ffb45a}
+    .lead{color:#d4dcc5;line-height:1.75;font-size:16px;max-width:700px;margin:0 0 26px}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .choice{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;border-radius:18px;background:#0f150fcc;border:1px solid #a6b06a22;cursor:pointer;transition:.2s transform,.2s border-color,.2s background;text-align:left;min-height:190px}
+    .choice:hover{transform:translateY(-3px);border-color:#ffb45a77;background:#182017ee}
+    .choice .ico{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,#2a3425,#161c13);border:1px solid #ffb45a33;color:#ffcf7a}
+    .choice .ico svg{width:28px;height:28px}
+    .choice h2{font-family:Tektur,Manrope,sans-serif;font-size:28px;margin:4px 0 0;text-transform:uppercase}
+    .choice p{margin:0;color:#c6cfb7;line-height:1.65;font-size:14px}
+    .choice .pill{margin-top:auto;display:inline-flex;padding:7px 10px;border-radius:8px;background:#ff8a2a1a;border:1px solid #ffb45a44;color:#ffd38a;font-family:Tektur,Manrope,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border-radius:10px;font-family:Tektur,Manrope,sans-serif;font-weight:800;letter-spacing:.07em;text-transform:uppercase;font-size:13px;border:1px solid transparent;cursor:pointer;transition:.2s}
+    .btn-primary{color:#1a1208;background:linear-gradient(180deg,#ffd27a,#ff9a35 55%,#f07a1f);box-shadow:0 10px 30px #ff8a2a33}
+    .btn-ghost{color:#f0f3e6;background:#1a211933;border-color:#a6b06a55}
+    .btn:hover{transform:translateY(-1px)}
+    .note{color:#9eaa8d;font-size:13px;line-height:1.7}
+    .note a{color:#ffd38a;text-decoration:underline}
+
+    /* game host */
+    #gameHost{position:fixed;inset:0;z-index:1;display:none;background:#000}
+    #gameFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+    #buildMissing{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,#0a0d0aee,#0a0d0aee),url('assets/loading_background.jpg') center/cover no-repeat}
+    #buildMissing .panel{max-width:760px}
+
+    /* top bar */
+    #topBar{position:fixed;top:10px;left:10px;right:10px;z-index:40;display:none;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+    #topBar .left,#topBar .right{display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap}
+    .chip{padding:10px 14px;border-radius:10px;background:#10160fd8;border:1px solid #a6b06a44;color:#eef2e2;font-family:Tektur,Manrope,sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;backdrop-filter:blur(8px);cursor:pointer}
+    .chip:active{transform:translateY(1px)}
+    .chip.fire{color:#1a1208;background:linear-gradient(180deg,#ffd27a,#ff9a35);border-color:transparent}
+
+    /* mobile overlay */
+    #touchLayer{position:fixed;inset:0;z-index:30;display:none;touch-action:none;user-select:none}
+    #touchLayer.editing{background:rgba(10,13,10,.18);outline:2px dashed #ffb45a55;outline-offset:-8px}
+    .ctrl{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:18px;background:rgba(20,28,20,.42);border:1px solid rgba(166,176,106,.45);color:#f3f6e8;font-family:Tektur,Manrope,sans-serif;font-weight:800;letter-spacing:.04em;text-transform:uppercase;backdrop-filter:blur(4px);box-shadow:0 8px 24px #0005;touch-action:none;user-select:none}
+    .ctrl.round{border-radius:999px}
+    .ctrl .sub{display:block;font-size:9px;opacity:.7;margin-top:2px;letter-spacing:.08em}
+    .ctrl-label{display:flex;flex-direction:column;align-items:center;line-height:1}
+    .ctrl.pressed{background:rgba(255,138,42,.35);border-color:#ffb45a;transform:scale(.97)}
+    #joyBase{position:absolute;width:150px;height:150px;border-radius:999px;background:rgba(20,28,20,.28);border:1px solid rgba(166,176,106,.4);backdrop-filter:blur(3px);touch-action:none}
+    #joyKnob{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:999px;background:rgba(255,214,120,.18);border:1px solid rgba(255,180,90,.7);box-shadow:0 6px 18px #0006}
+    .edit-hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:45;display:none;padding:10px 14px;border-radius:10px;background:#10160fe8;border:1px solid #ffb45a55;color:#f2e8c8;font-family:Tektur,Manrope,sans-serif;font-size:12px;letter-spacing:.04em;text-align:center;max-width:min(720px,calc(100vw - 24px))}
+
+    /* settings modal */
+    #settingsModal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:#05070599;backdrop-filter:blur(6px)}
+    #settingsModal .panel{max-width:760px}
+    .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+    .set-item{padding:16px;border-radius:14px;background:#0c110c88;border:1px solid #ffffff10}
+    .set-item h3{margin:0 0 8px;font-family:Tektur,Manrope,sans-serif;font-size:16px}
+    .set-item p{margin:0;color:#c6cfb7;font-size:13px;line-height:1.65}
+    .toggle{display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .switch{width:52px;height:30px;border-radius:999px;background:#3a4236;border:1px solid #a6b06a44;position:relative;cursor:pointer;flex:0 0 auto}
+    .switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#e8eddc;transition:.2s}
+    .switch.on{background:#9a6a1f;border-color:#ffb45a88}.switch.on i{left:25px;background:#fff0c8}
+    .range{width:100%;accent-color:#ff9a35}
+    @media (max-width: 760px){.choices{grid-template-columns:1fr}.set-grid{grid-template-columns:1fr}.panel{padding:22px}}
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+
+  <div class="screen" id="deviceScreen">
+    <div class="panel">
+      <div class="brand"><div class="brand-mark"><img src="assets/icon.png" alt="CB"></div><div>COUNTER BLAZE<small>PLAY IN BROWSER</small></div></div>
+      <div class="eyebrow">Перед запуском</div>
+      <h1>Выбери <span>устройство</span></h1>
+      <p class="lead">Браузерная версия COUNTER BLAZE. Выбери, как ты играешь — мы подготовим удобное управление. На телефоне появятся сенсорные кнопки, а их расположение можно поменять в настройках.</p>
+      <div class="choices">
+        <button class="choice" id="choosePc">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v10H4V5Z" stroke="currentColor" stroke-width="1.7"/><path d="M8 19h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+          <h2>ПК</h2>
+          <p>Клавиатура и мышь. Классическое управление для максимальной точности.</p>
+          <span class="pill">Мышь + клавиши</span>
+        </button>
+        <button class="choice" id="chooseMobile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M8 3h8v18H8V3Z" stroke="currentColor" stroke-width="1.7"/><path d="M11 17h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+          <h2>Телефон</h2>
+          <p>Сенсорные кнопки, джойстик движения и настройка расположения под себя.</p>
+          <span class="pill">Тач-управление</span>
+        </button>
+      </div>
+      <div class="row">
+        <a class="btn btn-ghost" href="index.html">← На сайт</a>
+        <span class="note">Совет: для браузерной версии лучше Chrome/Edge. Если сборка ещё не экспортирована, положи web-билд в <code>../builds/web/</code>.</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameHost">
+    <iframe id="gameFrame" allow="autoplay; fullscreen; gamepad; xr-spatial-tracking" allowfullscreen></iframe>
+    <div id="buildMissing"><div class="panel">
+      <div class="eyebrow">Браузерная сборка</div>
+      <h1 style="font-size:42px">Билд <span>не найден</span></h1>
+      <p class="lead">Страница готова, но рядом нет экспортированной web-версии игры. Экспортируй проект Godot в Web (пресет <b>Web</b>) в папку <code>builds/web/</code>, затем открой эту страницу снова.</p>
+      <div class="row">
+        <button class="btn btn-primary" id="retryLoad">Попробовать снова</button>
+        <a class="btn btn-ghost" href="https://github.com/demid815/counterblaze/releases/latest" download>Скачать Windows-версию</a>
+        <a class="btn btn-ghost" href="index.html">На сайт</a>
+      </div>
+      <p class="note" style="margin-top:16px">Ожидаемый файл: <code>../builds/web/index.html</code> (или рядом с этим файлом).</p>
+    </div></div>
+  </div>
+
+  <div id="topBar">
+    <div class="left">
+      <button class="chip" id="backBtn">← Сайт</button>
+      <button class="chip" id="settingsBtn">⚙ Настройки</button>
+    </div>
+    <div class="right">
+      <button class="chip" id="editLayoutBtn" style="display:none">✎ Расположение</button>
+      <button class="chip" id="fullscreenBtn">⛶ Полный экран</button>
+    </div>
+  </div>
+
+  <div id="touchLayer">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div class="ctrl round" data-id="fire" style="width:96px;height:96px;right:34px;bottom:150px"><span class="ctrl-label">Огонь</span></div>
+    <div class="ctrl round" data-id="aim" style="width:78px;height:78px;right:150px;bottom:210px"><span class="ctrl-label">Прицел</span></div>
+    <div class="ctrl round" data-id="jump" style="width:78px;height:78px;right:150px;bottom:96px"><span class="ctrl-label">Прыжок</span></div>
+    <div class="ctrl round" data-id="reload" style="width:72px;height:72px;right:44px;bottom:272px"><span class="ctrl-label">R</span></div>
+    <div class="ctrl round" data-id="interact" style="width:68px;height:68px;right:250px;bottom:150px"><span class="ctrl-label">E</span></div>
+    <div class="ctrl round" data-id="crouch" style="width:68px;height:68px;right:250px;bottom:70px"><span class="ctrl-label">C</span></div>
+    <div class="ctrl" data-id="weapon1" style="width:74px;height:44px;left:50%;top:16px;transform:translateX(-120%)"><span class="ctrl-label">1</span></div>
+    <div class="ctrl" data-id="weapon2" style="width:74px;height:44px;left:50%;top:16px;transform:translateX(20%)"><span class="ctrl-label">2</span></div>
+    <div class="ctrl" data-id="esc" style="width:74px;height:44px;left:16px;top:16px"><span class="ctrl-label">Меню</span></div>
+  </div>
+  <div class="edit-hint" id="editHint">Режим настройки: перетаскивай кнопки. Нажми «Готово», чтобы сохранить.</div>
+
+  <div id="settingsModal">
+    <div class="panel">
+      <div class="eyebrow">Настройки браузерной версии</div>
+      <h1 style="font-size:40px;margin-bottom:6px">Управление</h1>
+      <p class="lead" style="margin-bottom:10px">Настрой управление под своё устройство. На телефоне можно менять расположение кнопок.</p>
+      <div class="set-grid">
+        <div class="set-item">
+          <div class="toggle"><div><h3>Сенсорные кнопки</h3><p>Показывать экранное управление (для телефона/планшета).</p></div><div class="switch" id="toggleTouch"><i></i></div></div>
+        </div>
+        <div class="set-item">
+          <h3>Размер кнопок</h3>
+          <p style="margin-bottom:10px">Масштаб сенсорных кнопок.</p>
+          <input class="range" id="btnScale" type="range" min="70" max="140" value="100" />
+        </div>
+        <div class="set-item">
+          <h3>Прозрачность</h3>
+          <p style="margin-bottom:10px">Видимость кнопок поверх игры.</p>
+          <input class="range" id="btnOpacity" type="range" min="25" max="100" value="70" />
+        </div>
+        <div class="set-item">
+          <h3>Расстановка</h3>
+          <p style="margin-bottom:10px">Перетаскивай кнопки по экрану и сохрани удобный layout.</p>
+          <div class="row" style="margin-top:0"><button class="btn btn-primary" id="startEdit">Изменить расположение</button><button class="btn btn-ghost" id="resetLayout">Сбросить</button></div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:20px">
+        <button class="btn btn-ghost" id="closeSettings">Закрыть</button>
+      </div>
+      <p class="note" style="margin-top:14px">Подсказка: в браузерной версии игра использует свой движок. Сенсорные кнопки отправляют нажатия клавиш (WASD/Space/E/R/C/1/2/Esc) и клики мыши — это удобно для мобильного режима.</p>
+    </div>
+  </div>
+
+  <script>
+    const GAME_URLS = ['./game/index.html', './builds/web/index.html', '../builds/web/index.html'];
+    const deviceScreen = document.getElementById('deviceScreen');
+    const gameHost = document.getElementById('gameHost');
+    const gameFrame = document.getElementById('gameFrame');
+    const buildMissing = document.getElementById('buildMissing');
+    const topBar = document.getElementById('topBar');
+    const touchLayer = document.getElementById('touchLayer');
+    const editHint = document.getElementById('editHint');
+    const settingsModal = document.getElementById('settingsModal');
+    const toggleTouch = document.getElementById('toggleTouch');
+    const btnScale = document.getElementById('btnScale');
+    const btnOpacity = document.getElementById('btnOpacity');
+    const editLayoutBtn = document.getElementById('editLayoutBtn');
+
+    let device = localStorage.getItem('cb_device') || '';
+    let touchEnabled = localStorage.getItem('cb_touch') !== '0';
+    let editing = false;
+    let gameLoaded = false;
+
+    function isMobileGuess(){ return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches); }
+
+    function setSwitch(el, on){ el.classList.toggle('on', !!on); }
+
+    function applyTouchSettings(){
+      const scale = (parseInt(localStorage.getItem('cb_btn_scale')||'100',10))/100;
+      const op = (parseInt(localStorage.getItem('cb_btn_opacity')||'70',10))/100;
+      btnScale.value = Math.round(scale*100);
+      btnOpacity.value = Math.round(op*100);
+      touchLayer.style.opacity = String(op);
+      document.querySelectorAll('.ctrl').forEach(c=>{
+        const base = c.dataset.baseW ? null : (c.style.width = c.style.width, c.dataset.baseW = c.style.width, c.dataset.baseH = c.style.height, c.dataset.baseF = getComputedStyle(c).fontSize);
+        const bw = parseFloat(c.dataset.baseW); const bh = parseFloat(c.dataset.baseH);
+        c.style.width = (bw*scale)+'px'; c.style.height = (bh*scale)+'px'; c.style.fontSize = (Math.max(10, 14*scale))+'px';
+      });
+      const joy = document.getElementById('joyBase');
+      joy.style.width = (150*scale)+'px'; joy.style.height=(150*scale)+'px';
+      const knob = document.getElementById('joyKnob');
+      knob.style.width=(72*scale)+'px'; knob.style.height=(72*scale)+'px'; knob.style.margin=(-36*scale)+'px 0 0 '+(-36*scale)+'px';
+      setSwitch(toggleTouch, touchEnabled);
+      const show = (device==='mobile' && touchEnabled && gameLoaded);
+      touchLayer.style.display = show ? 'block' : 'none';
+      editLayoutBtn.style.display = (device==='mobile') ? 'inline-flex' : 'none';
+    }
+
+    function saveLayout(){
+      const data = {};
+      document.querySelectorAll('.ctrl, #joyBase').forEach(el=>{
+        const id = el.id==='joyBase' ? 'joyBase' : el.dataset.id;
+        const r = el.getBoundingClientRect();
+        data[id] = {left:r.left, top:r.top, w:r.width, h:r.height};
+      });
+      localStorage.setItem('cb_layout', JSON.stringify(data));
+    }
+    function loadLayout(){
+      try{
+        const data = JSON.parse(localStorage.getItem('cb_layout')||'null');
+        if(!data) return;
+        for(const [id,pos] of Object.entries(data)){
+          const el = id==='joyBase' ? document.getElementById('joyBase') : document.querySelector(`.ctrl[data-id="${id}"]`);
+          if(!el) continue;
+          el.style.left = pos.left+'px'; el.style.top = pos.top+'px'; el.style.right='auto'; el.style.bottom='auto'; el.style.transform='none';
+        }
+      }catch(e){}
+    }
+    function resetLayout(){
+      localStorage.removeItem('cb_layout');
+      location.reload();
+    }
+
+    async function findBuild(){
+      for(const url of GAME_URLS){
+        try{ const r = await fetch(url, {method:'HEAD', cache:'no-store'}); if(r.ok) return url; }catch(e){}
+      }
+      // try GET on first as fallback (some servers don't like HEAD)
+      for(const url of GAME_URLS){
+        try{ const r = await fetch(url, {cache:'no-store'}); if(r.ok) return url; }catch(e){}
+      }
+      return GAME_URLS[0];
+    }
+
+    async function startGame(chosen){
+      device = chosen; localStorage.setItem('cb_device', device);
+      deviceScreen.style.display='none';
+      gameHost.style.display='block';
+      topBar.style.display='flex';
+      const url = await findBuild();
+      gameFrame.src = url;
+      gameFrame.onload = ()=>{ gameLoaded=true; buildMissing.style.display='none'; applyTouchSettings(); if(device==='mobile') enterMobileMode(); };
+      gameFrame.onerror = ()=>{ buildMissing.style.display='flex'; };
+      // if not found, show missing after a short delay when frame stays empty
+      setTimeout(async ()=>{
+        try{
+          const r = await fetch(url, {cache:'no-store'});
+          if(!r.ok) buildMissing.style.display='flex';
+        }catch(e){ buildMissing.style.display='flex'; }
+      }, 1200);
+      if(device==='mobile'){ touchEnabled = true; localStorage.setItem('cb_touch','1'); }
+      applyTouchSettings();
+    }
+
+    async function enterMobileMode(){
+      try{ if(screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); }catch(e){}
+      // show a light hint
+    }
+
+    // button actions
+    document.getElementById('choosePc').onclick=()=>startGame('pc');
+    document.getElementById('chooseMobile').onclick=()=>startGame('mobile');
+    document.getElementById('backBtn').onclick=()=>location.href='index.html';
+    document.getElementById('retryLoad').onclick=()=>location.reload();
+    document.getElementById('fullscreenBtn').onclick=async ()=>{
+      try{
+        if(!document.fullscreenElement) await (document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():gameHost.requestFullscreen());
+        else await document.exitFullscreen();
+      }catch(e){}
+    };
+    document.getElementById('settingsBtn').onclick=()=>{ settingsModal.style.display='flex'; };
+    document.getElementById('closeSettings').onclick=()=>{ settingsModal.style.display='none'; };
+    toggleTouch.onclick=()=>{ touchEnabled=!touchEnabled; localStorage.setItem('cb_touch', touchEnabled?'1':'0'); applyTouchSettings(); };
+    btnScale.oninput=()=>{ localStorage.setItem('cb_btn_scale', btnScale.value); applyTouchSettings(); };
+    btnOpacity.oninput=()=>{ localStorage.setItem('cb_btn_opacity', btnOpacity.value); applyTouchSettings(); };
+    document.getElementById('resetLayout').onclick=resetLayout;
+
+    function setEditing(on){
+      editing = on;
+      touchLayer.classList.toggle('editing', on);
+      editHint.style.display = on ? 'block' : 'none';
+      document.getElementById('startEdit').textContent = on ? 'Готово' : 'Изменить расположение';
+      editLayoutBtn.textContent = on ? '✓ Готово' : '✎ Расположение';
+      if(!on) saveLayout();
+    }
+    document.getElementById('startEdit').onclick=()=>{ settingsModal.style.display='none'; if(!gameLoaded){ startGame('mobile'); } setEditing(!editing); };
+    editLayoutBtn.onclick=()=>setEditing(!editing);
+
+    // drag in edit mode
+    let drag = null;
+    function pointerPos(e){ return {x:e.clientX, y:e.clientY}; }
+    function startDrag(e, el){
+      if(!editing) return;
+      el.setPointerCapture(e.pointerId);
+      const r = el.getBoundingClientRect();
+      drag = {el, id: el.id==='joyBase'?'joyBase':el.dataset.id, dx:e.clientX-r.left, dy:e.clientY-r.top};
+      e.preventDefault(); e.stopPropagation();
+    }
+    function moveDrag(e){
+      if(!drag) return;
+      const el = drag.el;
+      el.style.left = (e.clientX-drag.dx)+'px';
+      el.style.top = (e.clientY-drag.dy)+'px';
+      el.style.right='auto'; el.style.bottom='auto'; el.style.transform='none';
+      e.preventDefault();
+    }
+    function endDrag(){ if(drag){ drag=null; } }
+
+    document.querySelectorAll('.ctrl, #joyBase').forEach(el=>{
+      el.addEventListener('pointerdown', (e)=>{ if(editing) startDrag(e, el); });
+    });
+    window.addEventListener('pointermove', moveDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    // Touch controls -> send keyboard/mouse events into iframe (same-origin)
+    const keyMap = {
+      fire:{type:'mouse', button:0},
+      aim:{type:'mouse', button:2},
+      jump:{type:'key', code:'Space', key:' '},
+      reload:{type:'key', code:'KeyR', key:'r'},
+      interact:{type:'key', code:'KeyE', key:'e'},
+      crouch:{type:'key', code:'KeyC', key:'c'},
+      weapon1:{type:'key', code:'Digit1', key:'1'},
+      weapon2:{type:'key', code:'Digit2', key:'2'},
+      esc:{type:'key', code:'Escape', key:'Escape'},
+    };
+
+    function targetDoc(){
+      try{ return gameFrame.contentWindow && gameFrame.contentWindow.document; }catch(e){ return null; }
+    }
+    function sendKey(code, key, down){
+      const doc = targetDoc(); if(!doc) return;
+      const ev = new KeyboardEvent(down?'keydown':'keyup', {code, key, bubbles:true, cancelable:true});
+      doc.dispatchEvent(ev);
+      const canvas = doc.getElementById('canvas') || doc.querySelector('canvas');
+      if(canvas) canvas.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup', {code, key, bubbles:true, cancelable:true}));
+    }
+    function sendMouse(button, down){
+      const doc = targetDoc(); if(!doc) return;
+      const canvas = doc.getElementById('canvas') || doc.querySelector('canvas');
+      const target = canvas || doc;
+      const r = canvas ? canvas.getBoundingClientRect() : {left:0,top:0,width:innerWidth,height:innerHeight};
+      const ev = new MouseEvent(down?'mousedown':'mouseup', {bubbles:true,cancelable:true,button,buttons:down?(button===0?1:2):0,clientX:r.left+r.width/2,clientY:r.top+r.height/2});
+      target.dispatchEvent(ev);
+    }
+
+    function bindControl(el){
+      const id = el.dataset.id;
+      const map = keyMap[id];
+      if(!map) return;
+      let active=false;
+      const press=(e)=>{ if(editing) return; active=true; el.classList.add('pressed'); if(map.type==='key') sendKey(map.code,map.key,true); else sendMouse(map.button,true); el.setPointerCapture && el.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); };
+      const release=(e)=>{ if(!active) return; active=false; el.classList.remove('pressed'); if(map.type==='key') sendKey(map.code,map.key,false); else sendMouse(map.button,false); e.preventDefault(); };
+      el.addEventListener('pointerdown', press);
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+      el.addEventListener('pointerleave', (e)=>{ if(active && e.pressure===0) release(e); });
+    }
+    document.querySelectorAll('.ctrl').forEach(bindControl);
+
+    // joystick (WASD)
+    const joyBase = document.getElementById('joyBase');
+    const joyKnob = document.getElementById('joyKnob');
+    let joyId=null, joyActive=false;
+    const joyKeys = {w:false,a:false,s:false,d:false};
+    function setJoyKey(k,down){ if(joyKeys[k]===down) return; joyKeys[k]=down; const m={w:['KeyW','w'],a:['KeyA','a'],s:['KeyS','s'],d:['KeyD','d']}; sendKey(m[k][0],m[k][1],down); }
+    function updateJoy(x,y){
+      const r = joyBase.getBoundingClientRect();
+      const cx=r.left+r.width/2, cy=r.top+r.height/2;
+      const dx=x-cx, dy=y-cy;
+      const max=r.width*0.32;
+      const dist=Math.min(max, Math.hypot(dx,dy));
+      const ang=Math.atan2(dy,dx);
+      const kx=Math.cos(ang)*dist, ky=Math.sin(ang)*dist;
+      joyKnob.style.transform = `translate(${kx}px,${ky}px)`;
+      const nx=dist? kx/max:0, ny=dist? ky/max:0;
+      const dead=0.28;
+      setJoyKey('a', nx < -dead); setJoyKey('d', nx > dead);
+      setJoyKey('w', ny < -dead); setJoyKey('s', ny > dead);
+    }
+    function resetJoy(){ joyKnob.style.transform='translate(0,0)'; for(const k of Object.keys(joyKeys)) setJoyKey(k,false); }
+    joyBase.addEventListener('pointerdown',(e)=>{ if(editing) return; joyId=e.pointerId; joyActive=true; joyBase.setPointerCapture(e.pointerId); updateJoy(e.clientX,e.clientY); e.preventDefault(); });
+    joyBase.addEventListener('pointermove',(e)=>{ if(!joyActive||e.pointerId!==joyId||editing) return; updateJoy(e.clientX,e.clientY); e.preventDefault(); });
+    function joyEnd(e){ if(e.pointerId!==joyId) return; joyActive=false; joyId=null; resetJoy(); }
+    joyBase.addEventListener('pointerup',joyEnd); joyBase.addEventListener('pointercancel',joyEnd);
+
+    // position joystick initial default
+    function placeDefaults(){ const joy=document.getElementById('joyBase'); joy.style.left='30px'; joy.style.bottom='40px'; joy.style.top='auto'; joy.style.right='auto'; }
+    placeDefaults();
+    loadLayout();
+    // auto-select on phones
+    if(isMobileGuess() && !device){ /* keep choice screen visible but hint mobile */ }
+  </script>
+</body>
+</html>
