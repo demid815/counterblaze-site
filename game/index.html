@@ -116,6 +116,64 @@ body {
 <script>
 (function(){
   const origFetch = window.fetch.bind(window);
+  async function mergedPck(url, init){
+    const base = url.split('?')[0];
+    const [a,b] = await Promise.all([origFetch(base+'.part1',init), origFetch(base+'.part2',init)]);
+    if(!a.ok||!b.ok) throw new Error('PCK part load failed: '+a.status+' '+b.status);
+    const [b1,b2] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]);
+    const merged = new Uint8Array(b1.byteLength + b2.byteLength);
+    merged.set(new Uint8Array(b1),0); merged.set(new Uint8Array(b2), b1.byteLength);
+    return merged.buffer;
+  }
+  function isPck(url){ return typeof url==='string' && url.includes('index.pck') && !url.includes('.part'); }
+  window.fetch = async function(input, init){
+    const url = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
+    if(isPck(url)){
+      try{
+        const buf = await mergedPck(url, init);
+        return new Response(buf, {status:200, headers:{'Content-Type':'application/octet-stream','Content-Length': String(buf.byteLength)}});
+      }catch(e){ console.error('PCK merge fetch error', e); return new Response('pck merge error',{status:500}); }
+    }
+    return origFetch(input, init);
+  };
+  const XHR = window.XMLHttpRequest;
+  const origOpen = XHR.prototype.open;
+  const origSend = XHR.prototype.send;
+  XHR.prototype.open = function(method, url){
+    this.__pckUrl = isPck(url) ? url : null;
+    return origOpen.apply(this, arguments);
+  };
+  XHR.prototype.send = function(body){
+    if(this.__pckUrl){
+      const self=this;
+      mergedPck(this.__pckUrl).then(buf=>{
+        Object.defineProperty(self,'status',{get:function(){return 200;}, configurable:true});
+        Object.defineProperty(self,'readyState',{get:function(){return 4;}, configurable:true});
+        if(self.responseType==='arraybuffer'){
+          Object.defineProperty(self,'response',{get:function(){return buf;}, configurable:true});
+        } else {
+          Object.defineProperty(self,'response',{get:function(){return buf;}, configurable:true});
+        }
+        Object.defineProperty(self,'responseURL',{get:function(){return self.__pckUrl;}, configurable:true});
+        self.dispatchEvent(new Event('readystatechange'));
+        if(typeof self.onload==='function') try{self.onload();}catch(e){console.error(e);}
+        self.dispatchEvent(new Event('load'));
+        self.dispatchEvent(new Event('loadend'));
+      }).catch(e=>{
+        console.error('PCK merge XHR error', e);
+        Object.defineProperty(self,'status',{get:function(){return 500;}, configurable:true});
+        Object.defineProperty(self,'readyState',{get:function(){return 4;}, configurable:true});
+        if(typeof self.onerror==='function') try{self.onerror(e);}catch(e2){}
+        self.dispatchEvent(new Event('error'));
+        self.dispatchEvent(new Event('loadend'));
+      });
+      return;
+    }
+    return origSend.apply(this, arguments);
+  };
+})();
+</script>
+const GODOT_CONFIG
   window.fetch = async function(input, init){
     const url = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
     if(url.endsWith('index.pck')){
